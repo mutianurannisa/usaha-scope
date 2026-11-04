@@ -1,0 +1,79 @@
+{
+  "name": "Prediksi Kesehatan UMKM (usaha-scope)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "predict-kesehatan",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "7f1c1c52-2b0e-4a73-9a0a-1d2a5e3b0001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b6a1c2d4-3e5f-4a6b-8c7d-9e0f1a2b3c4d"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== PENGATURAN =====\n// Kata rahasia ini HARUS sama dengan N8N_WEBHOOK_SECRET di file .env Laravel\nconst RAHASIA = 'ganti-dengan-kata-rahasia-kamu';\n// ======================\n\nconst req = $input.first().json;\nconst headers = req.headers || {};\nconst data = req.body || {};\n\n// 1. Cek kata rahasia (agar webhook tidak bisa dipakai sembarang orang)\nif (headers['x-api-key'] !== RAHASIA) {\n  return [{ json: { success: false, errors: ['Akses ditolak: kata rahasia tidak cocok'] } }];\n}\n\n// 2. Validasi input\nconst faktor = ['sumber_daya', 'kepemimpinan', 'lingkungan_kerja', 'nilai_organisasi', 'stabilitas', 'kinerja'];\nconst errors = [];\n\nif (!/^UMKM\\d{3,}$/.test(String(data.id_umkm || ''))) {\n  errors.push('id_umkm harus berformat UMKM001');\n}\nfor (const f of faktor) {\n  const v = Number(data[f]);\n  if (data[f] === undefined || data[f] === null || Number.isNaN(v) || v < 1 || v > 5) {\n    errors.push(`${f} harus berupa angka 1 sampai 5`);\n  }\n}\nif (errors.length > 0) {\n  return [{ json: { success: false, errors } }];\n}\n\n// 3. Hitung total skor (6 faktor, rentang 6 - 30)\nconst detail = {};\nlet total = 0;\nfor (const f of faktor) {\n  detail[f] = Number(data[f]);\n  total += detail[f];\n}\ntotal = Math.round(total * 10) / 10;\n\n// 4. Tentukan status berdasarkan ambang batas\nlet status, label, rekomendasi, warna;\nif (total >= 25) {\n  status = 'SANGAT_SEHAT'; label = 'Best Practice'; warna = '#10b981';\n  rekomendasi = 'Pertahankan kinerja! Jadikan usaha ini sebagai contoh bagi UMKM lain.';\n} else if (total >= 19) {\n  status = 'SEHAT'; label = 'Perlu Perhatian'; warna = '#f59e0b';\n  rekomendasi = 'Kinerja sudah baik. Tingkatkan faktor yang masih di bawah rata-rata.';\n} else if (total >= 13) {\n  status = 'CUKUP_SEHAT'; label = 'Perlu Intervensi'; warna = '#ef4444';\n  rekomendasi = 'Perlu perbaikan signifikan pada 1-2 faktor kesehatan organisasi.';\n} else {\n  status = 'KURANG_SEHAT'; label = 'Prioritas Intervensi'; warna = '#b91c1c';\n  rekomendasi = 'Prioritas intervensi! Segera konsultasi dengan pendamping UMKM.';\n}\n\n// 5. Kirim hasil (Code node harus mengembalikan array item)\nreturn [{\n  json: {\n    success: true,\n    data: {\n      id_umkm: data.id_umkm,\n      total_skor: total,\n      status, label, rekomendasi, warna,\n      detail_per_faktor: detail,\n      diproses_oleh: 'n8n'\n    }\n  }\n}];\n"
+      },
+      "id": "7f1c1c52-2b0e-4a73-9a0a-1d2a5e3b0002",
+      "name": "Validasi dan Hitung Prediksi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "7f1c1c52-2b0e-4a73-9a0a-1d2a5e3b0003",
+      "name": "Kirim Hasil",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validasi dan Hitung Prediksi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validasi dan Hitung Prediksi": {
+      "main": [
+        [
+          {
+            "node": "Kirim Hasil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
