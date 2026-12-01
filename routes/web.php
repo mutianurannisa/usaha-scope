@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/kuesioner', [SurveyController::class, 'create'])->name('kuesioner');
         Route::post('/kuesioner', [SurveyController::class, 'store'])->name('kuesioner.store');
         Route::get('/kuesioner/hasil', [SurveyController::class, 'hasil'])->name('kuesioner.hasil');
+        Route::post('/kuesioner/{id}/kirim', [SurveyController::class, 'kirim'])->middleware('throttle:5,1')->name('kuesioner.kirim');
 
         Route::get('/rekomendasi', [RecommendationController::class, 'index'])->name('rekomendasi');
         Route::patch('/rekomendasi/{id}', [RecommendationController::class, 'update'])->name('rekomendasi.update');

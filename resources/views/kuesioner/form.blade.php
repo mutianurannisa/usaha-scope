@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Kuesioner kesehatan organisasi · Usaha Scope')
+@section('title', 'Kuesioner kesehatan organisasi · UMKM Insight')
 
 @section('content')
 @php $total = collect($faktor)->sum(fn ($f) => count($f['pertanyaan'])); @endphp
@@ -53,6 +53,14 @@
             </div>
         </section>
     @endforeach
+
+    <div class="panel">
+        <input type="hidden" name="kirim_email" value="0">
+        <label class="flex items-start gap-3 text-sm text-slate-700">
+            <input type="checkbox" name="kirim_email" value="1" class="mt-0.5 rounded border-slate-300" @checked(old('kirim_email', '1') == '1')>
+            <span>Kirim hasilnya ke email saya (<strong>{{ auth()->user()->email }}</strong>)</span>
+        </label>
+    </div>
 
     <div class="flex items-center gap-3">
         <button class="btn px-6 py-3">Kirim dan lihat hasil</button>

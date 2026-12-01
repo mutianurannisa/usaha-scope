@@ -18,7 +18,7 @@
     <aside class="bg-ink text-slate-200 lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
         <div class="flex items-center justify-between px-4 py-3 lg:block lg:px-6 lg:py-6">
             <div>
-                <p class="text-lg font-extrabold tracking-tight text-white">Usaha Scope</p>
+                <p class="text-lg font-extrabold tracking-tight text-white">UMKM Insight</p>
                 <p class="text-xs text-slate-400">{{ $biz->nama }}</p>
             </div>
             <form method="POST" action="{{ route('logout') }}" class="lg:hidden">
@@ -46,6 +46,9 @@
         <div class="mx-auto max-w-6xl">
             @if (session('ok'))
                 <div role="status" class="mb-4 rounded-md border border-brand/30 bg-brand-soft px-4 py-3 text-sm text-brand-dark">{{ session('ok') }}</div>
+            @endif
+            @if (session('warn'))
+                <div role="alert" class="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ session('warn') }}</div>
             @endif
             @if ($errors->any())
                 <div role="alert" class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">

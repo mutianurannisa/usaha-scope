@@ -5,6 +5,9 @@
  * Skor tiap faktor = rata-rata 4 jawaban. Total = jumlah 6 faktor (rentang 6-30).
  */
 return [
+    // Salinan (BCC) setiap hasil kuesioner dikirim ke alamat ini. Pisahkan dengan koma. Kosongkan jika tidak perlu.
+    'email_salinan' => array_values(array_filter(array_map('trim', explode(',', (string) env('HASIL_EMAIL_SALINAN', ''))))),
+
     'skala' => [
         1 => 'Sangat tidak setuju',
         2 => 'Tidak setuju',

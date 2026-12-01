@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\HasilEmailService;
 use App\Services\SurveyService;
 use Illuminate\Http\Request;
 
@@ -19,7 +20,7 @@ class SurveyController extends Controller
         ]);
     }
 
-    public function store(Request $request, SurveyService $svc)
+    public function store(Request $request, SurveyService $svc, HasilEmailService $mail)
     {
         $biz = $request->user()->business;
 
@@ -41,7 +42,7 @@ class SurveyController extends Controller
         $p = $svc->prediksi($biz, $faktor);
         $h = $p['hasil'];
 
-        $biz->surveys()->create([
+        $survei = $biz->surveys()->create([
             'jawaban' => $jawaban,
             'skor_faktor' => $faktor,
             'total_skor' => $h['total_skor'],
@@ -53,7 +54,33 @@ class SurveyController extends Controller
             'catatan' => $p['catatan'],
         ]);
 
-        return redirect()->route('kuesioner.hasil')->with('ok', 'Kuesioner tersimpan dan hasilnya sudah dihitung.');
+        $flash = ['ok' => 'Kuesioner tersimpan dan hasilnya sudah dihitung.'];
+
+        if ($request->boolean('kirim_email')) {
+            $r = $mail->kirim($survei, $biz, $request->user()->email, config('kesehatan.email_salinan'));
+            if ($r['ok']) {
+                $flash['ok'] .= ' ' . $r['pesan'];
+            } else {
+                $flash['warn'] = $r['pesan'];
+            }
+        }
+
+        return redirect()->route('kuesioner.hasil')->with($flash);
+    }
+
+    /** Kirim manual hasil kuesioner ke alamat email yang diketik pengguna. */
+    public function kirim(Request $request, $id, HasilEmailService $mail)
+    {
+        $biz = $request->user()->business;
+        $data = $request->validate(['email' => ['required', 'email', 'max:150']], [
+            'email.required' => 'Isi alamat email tujuan.',
+            'email.email' => 'Format email belum benar.',
+        ]);
+
+        $survei = $biz->surveys()->findOrFail($id);
+        $r = $mail->kirim($survei, $biz, $data['email']);
+
+        return back()->with($r['ok'] ? 'ok' : 'warn', $r['pesan']);
     }
 
     public function hasil(Request $request)

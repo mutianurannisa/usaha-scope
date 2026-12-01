@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Hasil kesehatan organisasi · Usaha Scope')
+@section('title', 'Hasil kesehatan organisasi · UMKM Insight')
 
 @section('content')
 @php
@@ -53,6 +53,20 @@
             <div class="h-64"><canvas id="cRadar" role="img" aria-label="Grafik radar skor 6 faktor"></canvas></div>
         </div>
     </div>
+</section>
+
+<section class="panel mt-6">
+    <h2 class="font-bold text-ink">Kirim hasil lewat email</h2>
+    <p class="mt-1 text-sm text-slate-600">Hasil di atas bisa dikirim ke email siapa pun.</p>
+    <form method="POST" action="{{ route('kuesioner.kirim', $s->id) }}" class="mt-3 flex flex-wrap items-start gap-3">
+        @csrf
+        <div class="w-full max-w-sm">
+            <label class="sr-only" for="email">Alamat email tujuan</label>
+            <input class="inp" id="email" type="email" name="email" value="{{ old('email', auth()->user()->email) }}" placeholder="nama@email.com" required>
+            @error('email')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
+        <button class="btn">Kirim ke email</button>
+    </form>
 </section>
 
 <section class="panel mt-6">
