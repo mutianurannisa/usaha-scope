@@ -96,7 +96,7 @@
                 const pending = addMessage('Sedang menyiapkan jawaban...', 'model');
 
                 try {
-                    const response = await fetch(@json(route('chatbot.reply')), {
+                    const response = await fetch(@json(route('chatbot.reply', [], false)), {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
