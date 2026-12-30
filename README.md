@@ -57,3 +57,7 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Gemini chatbot
+
+The authenticated business dashboard includes an AI assistant powered by the Gemini API. Set `GEMINI_API_KEY` in the server's `.env` file. The optional `GEMINI_MODEL` setting defaults to `gemini-2.5-flash`. Keep the API key on the server and never add it to frontend code. If configuration is cached, run `php artisan config:clear` after changing these values.

@@ -13,3 +13,25 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+        const input = document.getElementById(button.getAttribute('aria-controls'));
+        const showIcon = button.querySelector('[data-password-icon="show"]');
+        const hideIcon = button.querySelector('[data-password-icon="hide"]');
+        if (!input || !showIcon || !hideIcon) {
+            throw new Error('Password toggle target not found.');
+        }
+
+        button.addEventListener('click', () => {
+            const showPassword = input.type === 'password';
+            input.type = showPassword ? 'text' : 'password';
+            showIcon.classList.toggle('hidden', showPassword);
+            hideIcon.classList.toggle('hidden', !showPassword);
+            button.setAttribute('aria-label', showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+            button.setAttribute('aria-pressed', String(showPassword));
+        });
+    });
+</script>
+@endpush

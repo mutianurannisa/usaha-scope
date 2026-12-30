@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BusinessController;
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HealthController;
@@ -29,6 +30,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('business')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::post('/chatbot', [ChatbotController::class, 'reply'])->middleware('throttle:15,1')->name('chatbot.reply');
 
         Route::get('/usaha', [BusinessController::class, 'edit'])->name('usaha.edit');
         Route::put('/usaha', [BusinessController::class, 'update'])->name('usaha.update');

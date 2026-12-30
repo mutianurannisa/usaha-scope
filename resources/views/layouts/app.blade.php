@@ -59,4 +59,5 @@
         </div>
     </main>
 </div>
+@include('partials.chatbot')
 @endsection
